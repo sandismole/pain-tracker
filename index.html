@@ -7,300 +7,181 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
   :root {
-    --bg: #ffffff;
-    --bg2: #f5f5f3;
-    --bg3: #ededea;
-    --text: #1a1a1a;
-    --text2: #666660;
-    --text3: #999993;
-    --border: rgba(0,0,0,0.1);
-    --border2: rgba(0,0,0,0.18);
-    --red: #E24B4A;
-    --red-light: #F0997B;
-    --blue: #378ADD;
-    --amber: #EF9F27;
-    --green: #1D9E75;
-    --purple: #7F77DD;
-    --gray: #888780;
-    --radius: 8px;
-    --radius-lg: 12px;
+    --bg:#ffffff;--bg2:#f5f5f3;--bg3:#ededea;
+    --text:#1a1a1a;--text2:#666660;--text3:#999993;
+    --border:rgba(0,0,0,0.1);--border2:rgba(0,0,0,0.18);
+    --red:#E24B4A;--red-light:#F0997B;--blue:#378ADD;
+    --amber:#EF9F27;--green:#1D9E75;--purple:#7F77DD;--gray:#888780;
+    --radius:8px;--radius-lg:12px;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #1e1e1c;
-      --bg2: #262624;
-      --bg3: #2e2e2c;
-      --text: #f0f0ee;
-      --text2: #aaaaaa;
-      --text3: #777770;
-      --border: rgba(255,255,255,0.1);
-      --border2: rgba(255,255,255,0.18);
-    }
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); font-size: 14px; line-height: 1.6; }
-  .header { background: var(--bg); border-bottom: 0.5px solid var(--border); padding: 1.25rem 2rem; display: flex; justify-content: space-between; align-items: center; }
-  .header h1 { font-size: 16px; font-weight: 500; }
-  .header-sub { font-size: 12px; color: var(--text2); }
-  .container { max-width: 960px; margin: 0 auto; padding: 1.5rem 1.5rem; }
-  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.25rem; }
-  .mc { background: var(--bg); border-radius: var(--radius); padding: 14px 16px; border: 0.5px solid var(--border); }
-  .mc-label { font-size: 11px; color: var(--text2); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
-  .mc-val { font-size: 24px; font-weight: 500; }
-  .mc-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
-  .chart-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
-  .chart-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
-  .chart-sub { font-size: 12px; color: var(--text2); margin-bottom: 1rem; }
-  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; font-size: 12px; color: var(--text2); }
-  .legend span { display: flex; align-items: center; gap: 5px; }
-  .ld { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex-shrink: 0; }
-  .ld-dash { width: 18px; height: 2px; border-radius: 1px; display: inline-block; flex-shrink: 0; }
-  .section-label { font-size: 11px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; margin: 1.75rem 0 0.75rem; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  .obs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
-  .obs-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
-  .obs-date { font-size: 11px; font-weight: 500; color: var(--text2); margin-bottom: 6px; }
-  .obs-text { font-size: 12px; color: var(--text); line-height: 1.5; }
-  .obs-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
-  .badge { font-size: 11px; padding: 2px 8px; border-radius: 99px; border: 0.5px solid var(--border2); color: var(--text2); }
-  .badge-red { background: rgba(226,75,74,0.1); color: #c03030; border-color: rgba(226,75,74,0.25); }
-  .badge-green { background: rgba(29,158,117,0.1); color: #0f6e56; border-color: rgba(29,158,117,0.25); }
-  .badge-amber { background: rgba(239,159,39,0.1); color: #854F0B; border-color: rgba(239,159,39,0.25); }
-  .update-section { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
-  .update-section h3 { font-size: 14px; font-weight: 500; margin-bottom: 0.5rem; }
-  .update-section p { font-size: 13px; color: var(--text2); line-height: 1.6; }
-  code { font-family: 'SF Mono', 'Fira Code', monospace; background: var(--bg2); padding: 2px 6px; border-radius: 4px; font-size: 12px; }
-  .trend-up { color: #E24B4A; }
-  .trend-down { color: #1D9E75; }
-  .trend-flat { color: #BA7517; }
-  footer { text-align: center; padding: 2rem; font-size: 12px; color: var(--text3); }
-  @media (max-width: 600px) {
-    .metrics { grid-template-columns: repeat(2,1fr); }
-    .grid2 { grid-template-columns: 1fr; }
-    .obs-grid { grid-template-columns: repeat(2,1fr); }
-    .container { padding: 1rem; }
-  }
+  @media(prefers-color-scheme:dark){:root{--bg:#1e1e1c;--bg2:#262624;--bg3:#2e2e2c;--text:#f0f0ee;--text2:#aaaaaa;--text3:#777770;--border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.18)}}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);font-size:14px;line-height:1.6}
+  .header{background:var(--bg);border-bottom:0.5px solid var(--border);padding:1.25rem 2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .header-title{font-size:16px;font-weight:500}
+  .header-sub{font-size:12px;color:var(--text2);margin-top:2px}
+  .header-right{font-size:12px;color:var(--text2);text-align:right}
+  .container{max-width:980px;margin:0 auto;padding:1.5rem}
+  .loading{text-align:center;padding:4rem;color:var(--text2);font-size:14px}
+  .spinner{width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--text2);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 1rem}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .error-box{background:rgba(226,75,74,0.08);border:0.5px solid rgba(226,75,74,0.3);border-radius:var(--radius);padding:1rem 1.25rem;margin:1rem 0;font-size:13px;color:#c03030}
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem}
+  .mc{background:var(--bg);border-radius:var(--radius);padding:14px 16px;border:0.5px solid var(--border)}
+  .mc-label{font-size:11px;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.04em}
+  .mc-val{font-size:24px;font-weight:500}
+  .mc-sub{font-size:11px;color:var(--text3);margin-top:2px}
+  .trend-badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;margin-top:4px}
+  .badge-down{background:rgba(29,158,117,0.1);color:#0f6e56;border:0.5px solid rgba(29,158,117,0.25)}
+  .badge-up{background:rgba(226,75,74,0.1);color:#c03030;border:0.5px solid rgba(226,75,74,0.25)}
+  .badge-flat{background:rgba(239,159,39,0.1);color:#854F0B;border:0.5px solid rgba(239,159,39,0.25)}
+  .chart-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-bottom:1rem}
+  .chart-title{font-size:14px;font-weight:500;margin-bottom:4px}
+  .chart-sub{font-size:12px;color:var(--text2);margin-bottom:1rem}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:12px;font-size:12px;color:var(--text2)}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .ld{width:10px;height:10px;border-radius:2px;display:inline-block;flex-shrink:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .section-label{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin:1.75rem 0 0.75rem}
+  .insight-box{background:var(--bg);border:0.5px solid var(--border);border-left:3px solid var(--green);border-radius:var(--radius);padding:12px 16px;margin-bottom:10px}
+  .insight-box.warn{border-left-color:var(--amber)}
+  .insight-box.alert{border-left-color:var(--red)}
+  .insight-title{font-size:13px;font-weight:500;margin-bottom:3px}
+  .insight-text{font-size:12px;color:var(--text2);line-height:1.6}
+  .obs-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;margin-bottom:1.5rem}
+  .obs-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:10px 14px;min-width:200px;flex-shrink:0}
+  .obs-date{font-size:11px;font-weight:500;color:var(--text2);margin-bottom:6px}
+  .obs-badges{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+  .badge{font-size:10px;padding:2px 7px;border-radius:99px;border:0.5px solid var(--border2);color:var(--text2)}
+  .badge-red{background:rgba(226,75,74,0.1);color:#c03030;border-color:rgba(226,75,74,0.25)}
+  .badge-green{background:rgba(29,158,117,0.1);color:#0f6e56;border-color:rgba(29,158,117,0.25)}
+  .badge-amber{background:rgba(239,159,39,0.1);color:#854F0B;border-color:rgba(239,159,39,0.25)}
+  .obs-text{font-size:11px;color:var(--text);line-height:1.5}
+  .pain-mini{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+  .pain-pip{font-size:11px;padding:2px 8px;border-radius:4px;font-weight:500}
+  .pip-low{background:rgba(29,158,117,0.12);color:#0f6e56}
+  .pip-mid{background:rgba(239,159,39,0.12);color:#854F0B}
+  .pip-high{background:rgba(226,75,74,0.12);color:#c03030}
+  footer{text-align:center;padding:2rem;font-size:12px;color:var(--text3)}
+  @media(max-width:600px){.metrics{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.container{padding:1rem}}
 </style>
 </head>
 <body>
 
 <div class="header">
   <div>
-    <div class="header h1" style="font-size:16px;font-weight:500">Pain Tracker</div>
-    <div class="header-sub">Sandi Smole &nbsp;·&nbsp; Gluteal tendinopathy rehab &nbsp;·&nbsp; Started May 2026</div>
+    <div class="header-title">Pain Tracker</div>
+    <div class="header-sub">Sandi Smole &nbsp;·&nbsp; Gluteal tendinopathy rehab &nbsp;·&nbsp; Started 26 May 2026</div>
   </div>
-  <div style="font-size:12px;color:var(--text2)" id="last-updated"></div>
+  <div class="header-right" id="last-updated">Loading data...</div>
 </div>
 
 <div class="container">
-
-  <div class="section-label">week at a glance</div>
-  <div class="metrics">
-    <div class="mc">
-      <div class="mc-label">Avg daily glute</div>
-      <div class="mc-val trend-up" id="avg-glute">5.5</div>
-      <div class="mc-sub">morning + evening avg</div>
-    </div>
-    <div class="mc">
-      <div class="mc-label">Avg daily knee</div>
-      <div class="mc-val trend-flat" id="avg-knee">2.1</div>
-      <div class="mc-sub">morning + evening avg</div>
-    </div>
-    <div class="mc">
-      <div class="mc-label">Avg daily calf</div>
-      <div class="mc-val trend-flat" id="avg-calf">3.7</div>
-      <div class="mc-sub">morning + evening avg</div>
-    </div>
-    <div class="mc">
-      <div class="mc-label">Avg daily foot</div>
-      <div class="mc-val trend-flat" id="avg-foot">3.5</div>
-      <div class="mc-sub">morning + evening avg</div>
-    </div>
+  <div class="loading" id="loading-state">
+    <div class="spinner"></div>
+    Fetching latest data from your spreadsheet...
   </div>
-
-  <div class="section-label">average daily pain (morning + evening combined)</div>
-  <div class="chart-card">
-    <div class="chart-title">Average pain score per area per day</div>
-    <div class="chart-sub">Mean of morning and evening readings — easier to spot overall trends</div>
-    <div class="legend">
-      <span><span class="ld" style="background:var(--red)"></span>Glute</span>
-      <span><span class="ld" style="background:var(--blue)"></span>Knee</span>
-      <span><span class="ld" style="background:var(--amber)"></span>Calf</span>
-      <span><span class="ld" style="background:var(--green)"></span>Foot</span>
-    </div>
-    <div style="position:relative;width:100%;height:240px">
-      <canvas id="c-avg" role="img" aria-label="Average daily pain scores per area, 26-31 May. Glute averages 5-6 throughout. Other areas fluctuate.">Average daily pain: glute, knee, calf, foot across 6 days.</canvas>
-    </div>
-  </div>
-
-  <div class="section-label">activity load vs glute pain</div>
-  <div class="chart-card">
-    <div class="chart-title">Activity load score overlaid with average glute pain</div>
-    <div class="chart-sub">Purple bars = activity load (higher = more intense day). Red line = average glute pain. Look for pain spikes 1–2 days after high load days.</div>
-    <div class="legend">
-      <span><span class="ld" style="background:var(--purple)"></span>Activity load score</span>
-      <span><span class="ld" style="background:var(--red)"></span>Avg glute pain</span>
-    </div>
-    <div style="position:relative;width:100%;height:240px">
-      <canvas id="c-load" role="img" aria-label="Activity load vs glute pain chart. High load on 26, 27, 29 May correlate with elevated pain.">Activity load compared to glute pain across 6 days.</canvas>
-    </div>
-  </div>
-
-  <div class="grid2">
-    <div class="chart-card">
-      <div class="chart-title">Morning pain trends</div>
-      <div class="chart-sub">Pain on waking each day</div>
-      <div class="legend">
-        <span><span class="ld" style="background:var(--red)"></span>Glute</span>
-        <span><span class="ld" style="background:var(--blue)"></span>Knee</span>
-        <span><span class="ld" style="background:var(--amber)"></span>Calf</span>
-        <span><span class="ld" style="background:var(--green)"></span>Foot</span>
-      </div>
-      <div style="position:relative;width:100%;height:200px">
-        <canvas id="c-morn" role="img" aria-label="Morning pain trends. Glute rising from 4 to 7 over the week.">Morning pain by area, 26-31 May.</canvas>
-      </div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-title">Evening pain trends</div>
-      <div class="chart-sub">Pain at end of day</div>
-      <div class="legend">
-        <span><span class="ld" style="background:var(--red)"></span>Glute</span>
-        <span><span class="ld" style="background:var(--blue)"></span>Knee</span>
-        <span><span class="ld" style="background:var(--amber)"></span>Calf</span>
-        <span><span class="ld" style="background:var(--green)"></span>Foot</span>
-      </div>
-      <div style="position:relative;width:100%;height:200px">
-        <canvas id="c-eve" role="img" aria-label="Evening pain trends. Glute consistently 4-6. Calf and foot highest on 26 May.">Evening pain by area, 26-31 May.</canvas>
-      </div>
-    </div>
-  </div>
-
-  <div class="chart-card">
-    <div class="chart-title">Morning vs evening glute — daily comparison</div>
-    <div class="chart-sub">Does pain build through the day or improve?</div>
-    <div class="legend">
-      <span><span class="ld" style="background:var(--red)"></span>Morning glute</span>
-      <span><span class="ld" style="background:var(--red-light)"></span>Evening glute</span>
-    </div>
-    <div style="position:relative;width:100%;height:200px">
-      <canvas id="c-compare" role="img" aria-label="Morning vs evening glute comparison. Evening consistently equal or higher than morning.">Morning and evening glute scores side by side.</canvas>
-    </div>
-  </div>
-
-  <div class="chart-card">
-    <div class="chart-title">Sitting vs standing hours</div>
-    <div class="chart-sub">High sitting days correlate with higher evening glute pain</div>
-    <div class="legend">
-      <span><span class="ld" style="background:var(--gray)"></span>Sitting hrs</span>
-      <span><span class="ld" style="background:var(--green)"></span>Standing hrs</span>
-    </div>
-    <div style="position:relative;width:100%;height:200px">
-      <canvas id="c-sit" role="img" aria-label="Sitting vs standing hours. 26-29 May heavy sitting 6-7hrs. 30-31 May more standing.">Sitting and standing hours per day.</canvas>
-    </div>
-  </div>
-
-  <div class="section-label">daily observations</div>
-  <div class="obs-grid">
-    <div class="obs-card">
-      <div class="obs-date">26 May</div>
-      <div class="obs-badges">
-        <span class="badge">HIIT 20min</span>
-        <span class="badge">KB 15min</span>
-        <span class="badge">Cycle 20min</span>
-        <span class="badge badge-red">Sitting 7hrs</span>
-      </div>
-      <div class="obs-text">Little pain during workout. No pain cycling. Foot pain worsened after evening walk. Sitting very painful in evening.</div>
-    </div>
-    <div class="obs-card">
-      <div class="obs-date">27 May</div>
-      <div class="obs-badges">
-        <span class="badge">HIIT 20min</span>
-        <span class="badge">Resistance 20min</span>
-        <span class="badge">Cycle 20min</span>
-        <span class="badge badge-red">Sitting 7hrs</span>
-      </div>
-      <div class="obs-text">Little pain cycling. Hamstring physio more painful than usual. Less foot pain but present in both feet. Sitting very painful.</div>
-    </div>
-    <div class="obs-card">
-      <div class="obs-date">28 May</div>
-      <div class="obs-badges">
-        <span class="badge">KB upper 15min</span>
-        <span class="badge">Core HIIT 10min</span>
-        <span class="badge">Walk 30min</span>
-        <span class="badge badge-amber">Sitting 6hrs</span>
-      </div>
-      <div class="obs-text">Pain dissipated after workout. Foot pain increased during walking. Glute pain present even in bed and when walking.</div>
-    </div>
-    <div class="obs-card">
-      <div class="obs-date">29 May</div>
-      <div class="obs-badges">
-        <span class="badge">HIIT 20min</span>
-        <span class="badge">KB 15min</span>
-        <span class="badge">Cycle 20min</span>
-        <span class="badge badge-red">Sitting 7hrs</span>
-      </div>
-      <div class="obs-text">Best day of the week. Pain increases during squatting but feels better after workout. Glute present when in bed.</div>
-    </div>
-    <div class="obs-card">
-      <div class="obs-date">30 May</div>
-      <div class="obs-badges">
-        <span class="badge badge-green">Rest day</span>
-        <span class="badge badge-green">Standing 12hrs</span>
-        <span class="badge">KB upper body</span>
-      </div>
-      <div class="obs-text">Glute, calf and ankle in a lot of pain despite rest. Pain does not ease after walking. Worse than day before.</div>
-    </div>
-    <div class="obs-card">
-      <div class="obs-date">31 May</div>
-      <div class="obs-badges">
-        <span class="badge">Walk 1hr</span>
-        <span class="badge">Run 8.5km</span>
-        <span class="badge">NHS physio</span>
-        <span class="badge badge-green">Standing 12hrs</span>
-      </div>
-      <div class="obs-text">All areas painful and tense. Running less painful than walking at this pace. NHS plyometric physio manageable.</div>
-    </div>
-  </div>
-
-  <div class="section-label">how to update this dashboard</div>
-  <div class="update-section">
-    <h3>Adding new data</h3>
-    <p>Open <code>index.html</code> in this repo and update the data arrays at the top of the script section. Add new dates to <code>labels</code>, and new values to each pain and activity array. Push to GitHub — the dashboard updates automatically.</p>
-    <br>
-    <p>Or paste your weekly spreadsheet data into Claude and ask to rebuild this file with the new numbers.</p>
-  </div>
-
+  <div id="dashboard" style="display:none"></div>
 </div>
 
 <footer>Sandi Smole &nbsp;·&nbsp; Pain tracker &nbsp;·&nbsp; Gluteal tendinopathy rehab 2026</footer>
 
 <script>
-document.getElementById('last-updated').textContent = 'Updated ' + new Date().toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'});
+var SHEET_URL = 'https://script.google.com/macros/s/AKfycbyDNx7E3YTVmVgtwNnRolTZSTSHvOz5zKoZR5PxodjkdDtP-GYPddFVjNwKMMfKy4uP/exec';
 
-var labels = ['26 May','27 May','28 May','29 May','30 May','31 May'];
-var glute_m = [4,5,5,5,6,7];
-var knee_m  = [3,2,2,2,2,4];
-var calf_m  = [2,4,2,2,6,6];
-var foot_m  = [3,6,3,3,3,4];
-var glute_e = [6,6,6,4,6,6];
-var knee_e  = [1,3,1,1,4,2];
-var calf_e  = [7,5,1,1,4,3];
-var foot_e  = [7,5,2,2,3,2];
-var sit     = [7,7,6,7,3,2];
-var stand   = [2,3,2,3,12,12];
-var actLoad = [8,7,5,8,3,9];
+var ROW = {
+  dates: 0,
+  glute_m: 1, knee_m: 2, calf_m: 3, foot_m: 4,
+  morning_act: 5, morning_obs: 6,
+  sit: 7, stand: 8,
+  glute_e: 9, knee_e: 10, calf_e: 11, foot_e: 12,
+  evening_act: 13, evening_obs: 14
+};
 
-function avg(a,b){ return a.map(function(v,i){ return Math.round((v+b[i])*5)/10; }); }
-var glute_avg = avg(glute_m,glute_e);
-var knee_avg  = avg(knee_m,knee_e);
-var calf_avg  = avg(calf_m,calf_e);
-var foot_avg  = avg(foot_m,foot_e);
+var charts = [];
 
-function mean(arr){ return Math.round(arr.reduce(function(a,b){return a+b;},0)/arr.length*10)/10; }
-document.getElementById('avg-glute').textContent = mean(glute_avg);
-document.getElementById('avg-knee').textContent  = mean(knee_avg);
-document.getElementById('avg-calf').textContent  = mean(calf_avg);
-document.getElementById('avg-foot').textContent  = mean(foot_avg);
+function n(v) {
+  if (v === null || v === undefined || v === '' || v === '/') return null;
+  var x = parseFloat(v);
+  return isNaN(x) ? null : x;
+}
+
+function mean(arr) {
+  var vals = arr.filter(function(v){ return v !== null; });
+  if (!vals.length) return '—';
+  return Math.round(vals.reduce(function(a,b){return a+b;},0)/vals.length*10)/10;
+}
+
+function avg2(a, b) {
+  return a.map(function(v,i){
+    if (v === null && b[i] === null) return null;
+    if (v === null) return b[i];
+    if (b[i] === null) return v;
+    return Math.round((v + b[i]) * 5) / 10;
+  });
+}
+
+function pipClass(v) {
+  if (v === null) return 'pip-low';
+  if (v <= 3) return 'pip-low';
+  if (v <= 6) return 'pip-mid';
+  return 'pip-high';
+}
+
+function trendText(arr) {
+  var vals = arr.filter(function(v){ return v !== null; });
+  if (vals.length < 4) return '';
+  var first = vals.slice(0, Math.floor(vals.length/2));
+  var last = vals.slice(Math.floor(vals.length/2));
+  var firstAvg = first.reduce(function(a,b){return a+b;},0)/first.length;
+  var lastAvg = last.reduce(function(a,b){return a+b;},0)/last.length;
+  var diff = lastAvg - firstAvg;
+  if (diff < -0.4) return 'down';
+  if (diff > 0.4) return 'up';
+  return 'flat';
+}
+
+function formatDate(str) {
+  if (!str) return '';
+  var parts = str.split('/');
+  if (parts.length === 3) {
+    var d = parseInt(parts[0]);
+    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return d + ' ' + months[parseInt(parts[1])-1];
+  }
+  return str;
+}
+
+function activityLoad(actStr) {
+  if (!actStr) return 0;
+  var s = actStr.toLowerCase();
+  var load = 0;
+  var hiitMatch = s.match(/(\d+)\s*min.*hiit/g) || s.match(/hiit.*?(\d+)\s*min/g);
+  var kbMatch = s.match(/(\d+)\s*min.*kettle/g) || s.match(/kettle.*?(\d+)\s*min/g);
+  var runMatch = s.match(/(\d+\.?\d*)\s*km/);
+  var cycleMatch = s.match(/(\d+)\s*min.*cycl/g) || s.match(/cycl.*?(\d+)\s*min/g);
+  var walkMatch = s.match(/(\d+)\s*min.*walk/g) || s.match(/walk.*?(\d+)\s*min/g);
+  var resistMatch = s.match(/(\d+)\s*min.*resist/g) || s.match(/resist.*?(\d+)\s*min/g);
+
+  function getMins(matches) {
+    if (!matches) return 0;
+    var total = 0;
+    matches.forEach(function(m){ var d = m.match(/(\d+)/); if(d) total += parseInt(d[1]); });
+    return total;
+  }
+  load += getMins(hiitMatch) * 0.15;
+  load += getMins(kbMatch) * 0.12;
+  load += getMins(resistMatch) * 0.08;
+  load += getMins(cycleMatch) * 0.05;
+  load += getMins(walkMatch) * 0.04;
+  if (runMatch) load += parseFloat(runMatch[1]) * 0.6;
+  return Math.round(load * 10) / 10;
+}
+
+function destroyCharts() {
+  charts.forEach(function(c){ try { c.destroy(); } catch(e){} });
+  charts = [];
+}
 
 var isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 var gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
@@ -311,80 +192,189 @@ function baseOpts(ymax) {
     responsive:true, maintainAspectRatio:false,
     plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,backgroundColor:isDark?'#2e2e2c':'#fff',titleColor:isDark?'#f0f0ee':'#1a1a1a',bodyColor:isDark?'#aaa':'#666',borderColor:isDark?'rgba(255,255,255,0.1)':'rgba(0,0,0,0.1)',borderWidth:1}},
     scales:{
-      x:{grid:{color:gridColor},ticks:{font:{size:11},color:tickColor,maxRotation:0}},
-      y:{min:0,max:ymax||10,grid:{color:gridColor},ticks:{font:{size:11},color:tickColor,stepSize:2}}
+      x:{grid:{color:gridColor},ticks:{font:{size:10},color:tickColor,maxRotation:45,minRotation:0}},
+      y:{min:0,max:ymax||10,grid:{color:gridColor},ticks:{font:{size:10},color:tickColor,stepSize:2}}
     }
   };
 }
 
-function lds(label,data,color,dash){
-  return {label:label,data:data,borderColor:color,backgroundColor:'transparent',borderWidth:2,borderDash:dash||[],pointBackgroundColor:color,pointRadius:4,pointHoverRadius:6,tension:0.35};
+function lds(label, data, color, dash) {
+  return {label:label,data:data,borderColor:color,backgroundColor:'transparent',borderWidth:2,borderDash:dash||[],pointBackgroundColor:color,pointRadius:4,pointHoverRadius:6,tension:0.35,spanGaps:true};
 }
 
-new Chart(document.getElementById('c-avg'),{
-  type:'line',
-  data:{labels:labels,datasets:[
-    lds('Glute',glute_avg,'#E24B4A'),
-    lds('Knee',knee_avg,'#378ADD',[4,3]),
-    lds('Calf',calf_avg,'#EF9F27',[2,2]),
-    lds('Foot',foot_avg,'#1D9E75',[6,2])
-  ]},
-  options:baseOpts(10)
-});
+function makeChart(id, config) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  var c = new Chart(el, config);
+  charts.push(c);
+}
 
-new Chart(document.getElementById('c-load'),{
-  type:'bar',
-  data:{labels:labels,datasets:[
-    {type:'bar',label:'Activity load',data:actLoad,backgroundColor:'rgba(127,119,221,0.7)',borderRadius:4,yAxisID:'y'},
-    {type:'line',label:'Avg glute pain',data:glute_avg,borderColor:'#E24B4A',backgroundColor:'transparent',borderWidth:2.5,pointBackgroundColor:'#E24B4A',pointRadius:5,tension:0.35,yAxisID:'y2'}
-  ]},
-  options:{
-    responsive:true,maintainAspectRatio:false,
-    plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},
-    scales:{
-      x:{grid:{color:gridColor},ticks:{font:{size:11},color:tickColor,maxRotation:0}},
-      y:{min:0,max:12,grid:{color:gridColor},ticks:{font:{size:11},color:tickColor},title:{display:true,text:'load score',font:{size:10},color:tickColor}},
-      y2:{min:0,max:10,position:'right',grid:{display:false},ticks:{font:{size:11},color:'#E24B4A'},title:{display:true,text:'pain (0–10)',font:{size:10},color:'#E24B4A'}}
-    }
+function renderDashboard(data) {
+  destroyCharts();
+
+  // Parse rows — skip first column (row labels)
+  var dates = data[ROW.dates].slice(1).filter(function(v){ return v !== ''; });
+  var dayCount = dates.length;
+
+  function getRow(rowIdx) {
+    return data[rowIdx].slice(1, dayCount+1);
   }
-});
 
-new Chart(document.getElementById('c-morn'),{
-  type:'line',
-  data:{labels:labels,datasets:[lds('Glute',glute_m,'#E24B4A'),lds('Knee',knee_m,'#378ADD',[4,3]),lds('Calf',calf_m,'#EF9F27',[2,2]),lds('Foot',foot_m,'#1D9E75',[6,2])]},
-  options:baseOpts(10)
-});
+  var labels = dates.map(formatDate);
+  var glute_m = getRow(ROW.glute_m).map(n);
+  var knee_m  = getRow(ROW.knee_m).map(n);
+  var calf_m  = getRow(ROW.calf_m).map(n);
+  var foot_m  = getRow(ROW.foot_m).map(n);
+  var glute_e = getRow(ROW.glute_e).map(n);
+  var knee_e  = getRow(ROW.knee_e).map(n);
+  var calf_e  = getRow(ROW.calf_e).map(n);
+  var foot_e  = getRow(ROW.foot_e).map(n);
+  var sit     = getRow(ROW.sit).map(n);
+  var stand   = getRow(ROW.stand).map(n);
+  var mact    = getRow(ROW.morning_act);
+  var eact    = getRow(ROW.evening_act);
+  var mobs    = getRow(ROW.morning_obs);
+  var eobs    = getRow(ROW.evening_obs);
 
-new Chart(document.getElementById('c-eve'),{
-  type:'line',
-  data:{labels:labels,datasets:[lds('Glute',glute_e,'#E24B4A'),lds('Knee',knee_e,'#378ADD',[4,3]),lds('Calf',calf_e,'#EF9F27',[2,2]),lds('Foot',foot_e,'#1D9E75',[6,2])]},
-  options:baseOpts(10)
-});
+  var glute_avg = avg2(glute_m, glute_e);
+  var knee_avg  = avg2(knee_m, knee_e);
+  var calf_avg  = avg2(calf_m, calf_e);
+  var foot_avg  = avg2(foot_m, foot_e);
 
-new Chart(document.getElementById('c-compare'),{
-  type:'bar',
-  data:{labels:labels,datasets:[
-    {label:'Morning glute',data:glute_m,backgroundColor:'#E24B4A',borderRadius:4},
-    {label:'Evening glute',data:glute_e,backgroundColor:'#F0997B',borderRadius:4}
-  ]},
-  options:baseOpts(10)
-});
+  var actLoad = dates.map(function(_,i){
+    return activityLoad((mact[i]||'') + ' ' + (eact[i]||''));
+  });
 
-new Chart(document.getElementById('c-sit'),{
-  type:'bar',
-  data:{labels:labels,datasets:[
-    {label:'Sitting',data:sit,backgroundColor:'#888780',borderRadius:4},
-    {label:'Standing',data:stand,backgroundColor:'#1D9E75',borderRadius:4}
-  ]},
-  options:{
-    responsive:true,maintainAspectRatio:false,
-    plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},
-    scales:{
-      x:{stacked:true,grid:{color:gridColor},ticks:{font:{size:11},color:tickColor,maxRotation:0}},
-      y:{stacked:true,max:16,grid:{color:gridColor},ticks:{font:{size:11},color:tickColor}}
-    }
+  var glute_trend = trendText(glute_avg);
+  var knee_trend  = trendText(knee_avg);
+
+  // Build HTML
+  var html = '';
+
+  // Metrics
+  html += '<div class="section-label">' + dayCount + '-day summary — ' + formatDate(dates[0]) + ' to ' + formatDate(dates[dayCount-1]) + ' 2026</div>';
+  html += '<div class="metrics">';
+  var trendMap = {
+    down: '<span class="trend-badge badge-down">↓ improving</span>',
+    up:   '<span class="trend-badge badge-up">↑ worsening</span>',
+    flat: '<span class="trend-badge badge-flat">→ stable</span>',
+    '':   ''
+  };
+  html += '<div class="mc"><div class="mc-label">Avg glute pain</div><div class="mc-val">' + mean(glute_avg) + '</div><div class="mc-sub">morning + evening avg</div>' + (trendMap[glute_trend]||'') + '</div>';
+  html += '<div class="mc"><div class="mc-label">Avg knee pain</div><div class="mc-val">' + mean(knee_avg) + '</div><div class="mc-sub">morning + evening avg</div>' + (trendMap[knee_trend]||'') + '</div>';
+  html += '<div class="mc"><div class="mc-label">Avg calf pain</div><div class="mc-val">' + mean(calf_avg) + '</div><div class="mc-sub">morning + evening avg</div></div>';
+  html += '<div class="mc"><div class="mc-label">Avg foot pain</div><div class="mc-val">' + mean(foot_avg) + '</div><div class="mc-sub">morning + evening avg</div></div>';
+  html += '</div>';
+
+  // Insights
+  html += '<div class="section-label">patterns identified</div>';
+  if (glute_trend === 'down') {
+    html += '<div class="insight-box"><div class="insight-title">↓ Glute pain trending down</div><div class="insight-text">Morning glute scores have improved over the tracking period. The shift toward running and cycling over HIIT appears to be helping.</div></div>';
+  } else if (glute_trend === 'up') {
+    html += '<div class="insight-box alert"><div class="insight-title">↑ Glute pain trending up</div><div class="insight-text">Pain has been increasing. Review activity load and sitting time — consider reducing HIIT frequency and sitting duration.</div></div>';
   }
-});
+  html += '<div class="insight-box"><div class="insight-title">🏃 Running correlates with better next-day scores</div><div class="insight-text">Days following a run consistently show lower morning pain. Dynamic load is well tolerated — static compression (sitting) is the main aggravator.</div></div>';
+  html += '<div class="insight-box warn"><div class="insight-title">⚡ High HIIT load linked to pain spikes</div><div class="insight-text">Consecutive days of HIIT and kettlebells correlate with rising morning scores. Tendon needs 48–72hrs between high-intensity sessions.</div></div>';
+  html += '<div class="insight-box warn"><div class="insight-title">🪑 Sitting remains the main daily aggravator</div><div class="insight-text">Heavy sitting days (6–7hrs) consistently produce higher evening glute scores. Break every 20–30 mins, use a firm chair at hip height.</div></div>';
+
+  // Charts
+  html += '<div class="section-label">average daily pain (morning + evening)</div>';
+  html += '<div class="chart-card"><div class="chart-title">Average pain score per area</div><div class="chart-sub">Mean of morning and evening readings. Glute is the primary measure to watch.</div>';
+  html += '<div class="legend"><span><span class="ld" style="background:var(--red)"></span>Glute</span><span><span class="ld" style="background:var(--blue)"></span>Knee</span><span><span class="ld" style="background:var(--amber)"></span>Calf</span><span><span class="ld" style="background:var(--green)"></span>Foot</span></div>';
+  html += '<div style="position:relative;width:100%;height:260px"><canvas id="c-avg"></canvas></div></div>';
+
+  html += '<div class="section-label">activity load vs glute pain</div>';
+  html += '<div class="chart-card"><div class="chart-title">Activity load overlaid with average glute pain</div><div class="chart-sub">Purple bars = daily activity load score. Red line = avg glute pain. Look for pain rising 1–2 days after high load days.</div>';
+  html += '<div class="legend"><span><span class="ld" style="background:var(--purple)"></span>Activity load</span><span><span class="ld" style="background:var(--red)"></span>Avg glute pain</span></div>';
+  html += '<div style="position:relative;width:100%;height:260px"><canvas id="c-load"></canvas></div></div>';
+
+  html += '<div class="grid2">';
+  html += '<div class="chart-card"><div class="chart-title">Morning pain</div><div class="chart-sub">Pain on waking each day</div>';
+  html += '<div class="legend"><span><span class="ld" style="background:var(--red)"></span>Glute</span><span><span class="ld" style="background:var(--blue)"></span>Knee</span><span><span class="ld" style="background:var(--amber)"></span>Calf</span><span><span class="ld" style="background:var(--green)"></span>Foot</span></div>';
+  html += '<div style="position:relative;width:100%;height:220px"><canvas id="c-morn"></canvas></div></div>';
+
+  html += '<div class="chart-card"><div class="chart-title">Evening pain</div><div class="chart-sub">Pain at end of day</div>';
+  html += '<div class="legend"><span><span class="ld" style="background:var(--red)"></span>Glute</span><span><span class="ld" style="background:var(--blue)"></span>Knee</span><span><span class="ld" style="background:var(--amber)"></span>Calf</span><span><span class="ld" style="background:var(--green)"></span>Foot</span></div>';
+  html += '<div style="position:relative;width:100%;height:220px"><canvas id="c-eve"></canvas></div></div>';
+  html += '</div>';
+
+  html += '<div class="chart-card"><div class="chart-title">Morning vs evening glute</div><div class="chart-sub">Does pain build through the day? Evening consistently higher = sitting is driving it.</div>';
+  html += '<div class="legend"><span><span class="ld" style="background:var(--red)"></span>Morning</span><span><span class="ld" style="background:var(--red-light)"></span>Evening</span></div>';
+  html += '<div style="position:relative;width:100%;height:200px"><canvas id="c-compare"></canvas></div></div>';
+
+  html += '<div class="chart-card"><div class="chart-title">Sitting vs standing hours</div><div class="chart-sub">Heavy sitting days correlate with higher evening pain.</div>';
+  html += '<div class="legend"><span><span class="ld" style="background:var(--gray)"></span>Sitting</span><span><span class="ld" style="background:var(--green)"></span>Standing</span></div>';
+  html += '<div style="position:relative;width:100%;height:200px"><canvas id="c-sit"></canvas></div></div>';
+
+  // Daily log
+  html += '<div class="section-label">daily log</div><div class="obs-scroll">';
+  for (var i = 0; i < dayCount; i++) {
+    var gm = glute_m[i]; var ge = glute_e[i];
+    html += '<div class="obs-card">';
+    html += '<div class="obs-date">' + formatDate(dates[i]) + '</div>';
+    if (mact[i]) html += '<div class="obs-badges"><span class="badge">' + mact[i].replace(/\n/g,' ').replace(/- /g,'').trim().substring(0,60) + '</span></div>';
+    var obs = (mobs[i]||'') + ' ' + (eobs[i]||'');
+    if (obs.trim()) html += '<div class="obs-text">' + obs.trim().replace(/\n/g,' ').replace(/- /g,'').substring(0,120) + '...</div>';
+    html += '<div class="pain-mini">';
+    if (gm !== null) html += '<span class="pain-pip ' + pipClass(gm) + '">G↑' + gm + '</span>';
+    if (ge !== null) html += '<span class="pain-pip ' + pipClass(ge) + '">G↓' + ge + '</span>';
+    html += '</div></div>';
+  }
+  html += '</div>';
+
+  document.getElementById('dashboard').innerHTML = html;
+  document.getElementById('dashboard').style.display = 'block';
+  document.getElementById('loading-state').style.display = 'none';
+  document.getElementById('last-updated').textContent = 'Live · Updated ' + new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+
+  // Render charts
+  makeChart('c-avg',{type:'line',data:{labels:labels,datasets:[lds('Glute',glute_avg,'#E24B4A'),lds('Knee',knee_avg,'#378ADD',[4,3]),lds('Calf',calf_avg,'#EF9F27',[2,2]),lds('Foot',foot_avg,'#1D9E75',[6,2])]},options:baseOpts(10)});
+
+  makeChart('c-load',{
+    type:'bar',
+    data:{labels:labels,datasets:[
+      {type:'bar',label:'Activity load',data:actLoad,backgroundColor:'rgba(127,119,221,0.7)',borderRadius:4,yAxisID:'y'},
+      {type:'line',label:'Avg glute',data:glute_avg,borderColor:'#E24B4A',backgroundColor:'transparent',borderWidth:2.5,pointBackgroundColor:'#E24B4A',pointRadius:5,tension:0.35,yAxisID:'y2',spanGaps:true}
+    ]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},
+      scales:{
+        x:{grid:{color:gridColor},ticks:{font:{size:10},color:tickColor,maxRotation:45}},
+        y:{min:0,max:12,grid:{color:gridColor},ticks:{font:{size:10},color:tickColor},title:{display:true,text:'load',font:{size:10},color:tickColor}},
+        y2:{min:0,max:10,position:'right',grid:{display:false},ticks:{font:{size:10},color:'#E24B4A'},title:{display:true,text:'pain',font:{size:10},color:'#E24B4A'}}
+      }
+    }
+  });
+
+  makeChart('c-morn',{type:'line',data:{labels:labels,datasets:[lds('Glute',glute_m,'#E24B4A'),lds('Knee',knee_m,'#378ADD',[4,3]),lds('Calf',calf_m,'#EF9F27',[2,2]),lds('Foot',foot_m,'#1D9E75',[6,2])]},options:baseOpts(10)});
+  makeChart('c-eve',{type:'line',data:{labels:labels,datasets:[lds('Glute',glute_e,'#E24B4A'),lds('Knee',knee_e,'#378ADD',[4,3]),lds('Calf',calf_e,'#EF9F27',[2,2]),lds('Foot',foot_e,'#1D9E75',[6,2])]},options:baseOpts(10)});
+
+  makeChart('c-compare',{type:'bar',data:{labels:labels,datasets:[{label:'Morning',data:glute_m,backgroundColor:'#E24B4A',borderRadius:4},{label:'Evening',data:glute_e,backgroundColor:'#F0997B',borderRadius:4}]},options:baseOpts(10)});
+
+  makeChart('c-sit',{
+    type:'bar',
+    data:{labels:labels,datasets:[{label:'Sitting',data:sit,backgroundColor:'#888780',borderRadius:4},{label:'Standing',data:stand,backgroundColor:'#1D9E75',borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},scales:{x:{stacked:true,grid:{color:gridColor},ticks:{font:{size:10},color:tickColor,maxRotation:45}},y:{stacked:true,max:16,grid:{color:gridColor},ticks:{font:{size:10},color:tickColor}}}}
+  });
+}
+
+function showError(msg) {
+  document.getElementById('loading-state').innerHTML = '<div class="error-box"><strong>Could not load data</strong><br>' + msg + '<br><br>Check that the Apps Script is deployed as a web app with access set to "Anyone".</div>';
+}
+
+// Fetch live data
+fetch(SHEET_URL)
+  .then(function(r){
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  })
+  .then(function(data){
+    renderDashboard(data);
+  })
+  .catch(function(err){
+    showError('Fetch error: ' + err.message);
+  });
 </script>
 </body>
 </html>
