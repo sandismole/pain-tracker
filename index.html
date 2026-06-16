@@ -1,380 +1,826 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pain Tracker — Sandi Smole</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
-<style>
-  :root {
-    --bg:#ffffff;--bg2:#f5f5f3;--bg3:#ededea;
-    --text:#1a1a1a;--text2:#666660;--text3:#999993;
-    --border:rgba(0,0,0,0.1);--border2:rgba(0,0,0,0.18);
-    --red:#E24B4A;--red-light:#F0997B;--blue:#378ADD;
-    --amber:#EF9F27;--green:#1D9E75;--purple:#7F77DD;--gray:#888780;
-    --radius:8px;--radius-lg:12px;
-  }
-  @media(prefers-color-scheme:dark){:root{--bg:#1e1e1c;--bg2:#262624;--bg3:#2e2e2c;--text:#f0f0ee;--text2:#aaaaaa;--text3:#777770;--border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.18)}}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);font-size:14px;line-height:1.6}
-  .header{background:var(--bg);border-bottom:0.5px solid var(--border);padding:1.25rem 2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-  .header-title{font-size:16px;font-weight:500}
-  .header-sub{font-size:12px;color:var(--text2);margin-top:2px}
-  .header-right{font-size:12px;color:var(--text2);text-align:right}
-  .container{max-width:980px;margin:0 auto;padding:1.5rem}
-  .loading{text-align:center;padding:4rem;color:var(--text2);font-size:14px}
-  .spinner{width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--text2);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 1rem}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .error-box{background:rgba(226,75,74,0.08);border:0.5px solid rgba(226,75,74,0.3);border-radius:var(--radius);padding:1rem 1.25rem;margin:1rem 0;font-size:13px;color:#c03030}
-  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem}
-  .mc{background:var(--bg);border-radius:var(--radius);padding:14px 16px;border:0.5px solid var(--border)}
-  .mc-label{font-size:11px;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.04em}
-  .mc-val{font-size:24px;font-weight:500}
-  .mc-sub{font-size:11px;color:var(--text3);margin-top:2px}
-  .trend-badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;margin-top:4px}
-  .badge-down{background:rgba(29,158,117,0.1);color:#0f6e56;border:0.5px solid rgba(29,158,117,0.25)}
-  .badge-up{background:rgba(226,75,74,0.1);color:#c03030;border:0.5px solid rgba(226,75,74,0.25)}
-  .badge-flat{background:rgba(239,159,39,0.1);color:#854F0B;border:0.5px solid rgba(239,159,39,0.25)}
-  .chart-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-bottom:1rem}
-  .chart-title{font-size:14px;font-weight:500;margin-bottom:4px}
-  .chart-sub{font-size:12px;color:var(--text2);margin-bottom:1rem}
-  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:12px;font-size:12px;color:var(--text2)}
-  .legend span{display:flex;align-items:center;gap:5px}
-  .ld{width:10px;height:10px;border-radius:2px;display:inline-block;flex-shrink:0}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-  .section-label{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin:1.75rem 0 0.75rem}
-  .insight-box{background:var(--bg);border:0.5px solid var(--border);border-left:3px solid var(--green);border-radius:var(--radius);padding:12px 16px;margin-bottom:10px}
-  .insight-box.warn{border-left-color:var(--amber)}
-  .insight-box.alert{border-left-color:var(--red)}
-  .insight-title{font-size:13px;font-weight:500;margin-bottom:3px}
-  .insight-text{font-size:12px;color:var(--text2);line-height:1.6}
-  .obs-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;margin-bottom:1.5rem}
-  .obs-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:10px 14px;min-width:200px;flex-shrink:0}
-  .obs-date{font-size:11px;font-weight:500;color:var(--text2);margin-bottom:6px}
-  .obs-badges{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
-  .badge{font-size:10px;padding:2px 7px;border-radius:99px;border:0.5px solid var(--border2);color:var(--text2)}
-  .badge-red{background:rgba(226,75,74,0.1);color:#c03030;border-color:rgba(226,75,74,0.25)}
-  .badge-green{background:rgba(29,158,117,0.1);color:#0f6e56;border-color:rgba(29,158,117,0.25)}
-  .badge-amber{background:rgba(239,159,39,0.1);color:#854F0B;border-color:rgba(239,159,39,0.25)}
-  .obs-text{font-size:11px;color:var(--text);line-height:1.5}
-  .pain-mini{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
-  .pain-pip{font-size:11px;padding:2px 8px;border-radius:4px;font-weight:500}
-  .pip-low{background:rgba(29,158,117,0.12);color:#0f6e56}
-  .pip-mid{background:rgba(239,159,39,0.12);color:#854F0B}
-  .pip-high{background:rgba(226,75,74,0.12);color:#c03030}
-  footer{text-align:center;padding:2rem;font-size:12px;color:var(--text3)}
-  @media(max-width:600px){.metrics{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.container{padding:1rem}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pain Tracker — Proximal Tendinopathy Recovery</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #818cf8;
+      --danger: #f87171;
+      --warn: #fbbf24;
+      --good: #34d399;
+      --info: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      min-height: 100vh;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    header h1 { font-size: 1.1rem; font-weight: 600; }
+    header h1 span { color: var(--accent); }
+    .header-meta { font-size: 0.75rem; color: var(--muted); text-align: right; }
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .loading {
+      text-align: center;
+      padding: 4rem;
+      color: var(--muted);
+    }
+    .spinner {
+      width: 2rem; height: 2rem;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .error-box {
+      background: rgba(248,113,113,0.08);
+      border: 1px solid rgba(248,113,113,0.3);
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      color: var(--danger);
+      line-height: 1.7;
+    }
+    /* Stats row */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+    }
+    .stat-card .lbl {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.45rem;
+    }
+    .stat-card .val {
+      font-size: 1.9rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .stat-card .sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      margin-top: 0.4rem;
+    }
+    .badge.up   { background: rgba(248,113,113,0.15); color: var(--danger); }
+    .badge.down { background: rgba(52,211,153,0.15);  color: var(--good); }
+    .badge.flat { background: rgba(139,148,158,0.15); color: var(--muted); }
+    /* Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+    }
+    .panel-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+    .panel-subtitle {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .chart-wrap canvas { max-height: 260px; width: 100% !important; }
+    .chart-wrap.tall canvas { max-height: 320px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+    /* Heatmap */
+    .heatmap { overflow-x: auto; }
+    .heatmap table { border-collapse: collapse; font-size: 0.68rem; }
+    .heatmap th {
+      padding: 0.25rem 0.4rem;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .heatmap td {
+      padding: 0.3rem 0.45rem;
+      text-align: center;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+    .heatmap .rl { text-align: left; color: var(--muted); padding-right: 0.75rem; white-space: nowrap; font-weight: 400; }
+    .hm-null { color: var(--border); }
+    .hm-1  { background: rgba(52,211,153,0.35);  color: #6ee7b7; }
+    .hm-2  { background: rgba(52,211,153,0.25);  color: #6ee7b7; }
+    .hm-3  { background: rgba(251,191,36,0.2);   color: #fbbf24; }
+    .hm-4  { background: rgba(251,191,36,0.3);   color: #fbbf24; }
+    .hm-5  { background: rgba(248,113,113,0.2);  color: #f87171; }
+    .hm-6  { background: rgba(248,113,113,0.35); color: #f87171; }
+    .hm-7  { background: rgba(248,113,113,0.5);  color: #fca5a5; }
+    .hm-8  { background: rgba(220,38,38,0.45);   color: #fca5a5; }
+    .hm-9  { background: rgba(220,38,38,0.6);    color: white; }
+    .hm-10 { background: rgba(220,38,38,0.8);    color: white; }
+    /* Insights */
+    .insights-list { display: flex; flex-direction: column; gap: 0.65rem; }
+    .insight {
+      background: var(--surface2);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 0.7rem 0.9rem;
+      font-size: 0.8rem;
+      line-height: 1.55;
+    }
+    .insight.warn { border-left-color: var(--warn); }
+    .insight.good { border-left-color: var(--good); }
+    .insight.bad  { border-left-color: var(--danger); }
+    .insight .it  { font-weight: 600; margin-bottom: 0.2rem; }
+    /* Obs log */
+    .obs-log {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    .obs-entry {
+      background: var(--surface2);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.78rem;
+    }
+    .obs-entry .od { font-weight: 600; color: var(--accent); font-size: 0.7rem; margin-bottom: 0.25rem; }
+    .obs-entry .ot { color: var(--muted); line-height: 1.5; }
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.72rem;
+      color: var(--border);
+    }
+    @media (max-width: 700px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      main { padding: 1rem; }
+      header { padding: 0.75rem 1rem; }
+    }
+  </style>
 </head>
 <body>
 
-<div class="header">
+<header>
   <div>
-    <div class="header-title">Pain Tracker</div>
-    <div class="header-sub">Sandi Smole &nbsp;·&nbsp; Gluteal tendinopathy rehab &nbsp;·&nbsp; Started 26 May 2026</div>
+    <h1>Pain Tracker &mdash; <span>Proximal Tendinopathy Recovery</span></h1>
   </div>
-  <div class="header-right" id="last-updated">Loading data...</div>
-</div>
+  <div class="header-meta" id="headerMeta">Loading&hellip;</div>
+</header>
 
-<div class="container">
-  <div class="loading" id="loading-state">
+<main id="app">
+  <div class="loading" id="loading">
     <div class="spinner"></div>
-    Fetching latest data from your spreadsheet...
+    Fetching latest data from Google Sheets&hellip;
   </div>
-  <div id="dashboard" style="display:none"></div>
-</div>
+</main>
 
-<footer>Sandi Smole &nbsp;·&nbsp; Pain tracker &nbsp;·&nbsp; Gluteal tendinopathy rehab 2026</footer>
+<footer>Auto-refreshed on every page load &nbsp;&middot;&nbsp; Source: Google Sheets</footer>
 
 <script>
-var SHEET_URL = 'https://script.google.com/macros/s/AKfycbyDNx7E3YTVmVgtwNnRolTZSTSHvOz5zKoZR5PxodjkdDtP-GYPddFVjNwKMMfKy4uP/exec';
+const SHEET_ID = '1FN-LZOHsmwC7qSvHyc4QrwbmXzQr_G1F8Q80rNez_bY';
+const CSV_URL  = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv`;
 
-var ROW = {
-  dates: 0,
-  glute_m: 1, knee_m: 2, calf_m: 3, foot_m: 4,
-  morning_act: 5, morning_obs: 6,
-  sit: 7, stand: 8,
-  glute_e: 9, knee_e: 10, calf_e: 11, foot_e: 12,
-  evening_act: 13, evening_obs: 14
-};
-
-var charts = [];
-
-function n(v) {
-  if (v === null || v === undefined || v === '' || v === '/') return null;
-  var x = parseFloat(v);
-  return isNaN(x) ? null : x;
+// ── helpers ─────────────────────────────────────────────────────────────────
+function num(v) {
+  if (!v || typeof v !== 'string') return null;
+  const s = v.trim();
+  if (!s || s === '/' || s === '-' || s === '—') return null;
+  const n = parseFloat(s);
+  return isNaN(n) ? null : n;
 }
 
-function mean(arr) {
-  var vals = arr.filter(function(v){ return v !== null; });
-  if (!vals.length) return '—';
-  return Math.round(vals.reduce(function(a,b){return a+b;},0)/vals.length*10)/10;
+function fmtDate(d) {
+  const p = d.split('/');
+  if (p.length !== 3) return d;
+  const mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${parseInt(p[0])} ${mo[parseInt(p[1])-1]}`;
 }
 
-function avg2(a, b) {
-  return a.map(function(v,i){
-    if (v === null && b[i] === null) return null;
-    if (v === null) return b[i];
-    if (b[i] === null) return v;
-    return Math.round((v + b[i]) * 5) / 10;
+function avg(arr) {
+  const f = arr.filter(v => v !== null);
+  return f.length ? f.reduce((a,b) => a+b, 0) / f.length : null;
+}
+
+function movingAvg(arr, n) {
+  return arr.map((_, i) => {
+    if (i < n-1) return null;
+    return avg(arr.slice(i-n+1, i+1));
   });
 }
 
-function pipClass(v) {
-  if (v === null) return 'pip-low';
-  if (v <= 3) return 'pip-low';
-  if (v <= 6) return 'pip-mid';
-  return 'pip-high';
+function trendDelta(days, field, w=5) {
+  const recent = days.slice(-w).map(d => d[field]).filter(v => v !== null);
+  const older  = days.slice(-(w*2), -w).map(d => d[field]).filter(v => v !== null);
+  if (!recent.length || !older.length) return 0;
+  return avg(recent) - avg(older);
 }
 
-function trendText(arr) {
-  var vals = arr.filter(function(v){ return v !== null; });
-  if (vals.length < 4) return '';
-  var first = vals.slice(0, Math.floor(vals.length/2));
-  var last = vals.slice(Math.floor(vals.length/2));
-  var firstAvg = first.reduce(function(a,b){return a+b;},0)/first.length;
-  var lastAvg = last.reduce(function(a,b){return a+b;},0)/last.length;
-  var diff = lastAvg - firstAvg;
-  if (diff < -0.4) return 'down';
-  if (diff > 0.4) return 'up';
-  return 'flat';
-}
-
-function formatDate(str) {
-  if (!str) return '';
-  var parts = str.split('/');
-  if (parts.length === 3) {
-    var d = parseInt(parts[0]);
-    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    return d + ' ' + months[parseInt(parts[1])-1];
-  }
-  return str;
-}
-
-function activityLoad(actStr) {
-  if (!actStr) return 0;
-  var s = actStr.toLowerCase();
-  var load = 0;
-  var hiitMatch = s.match(/(\d+)\s*min.*hiit/g) || s.match(/hiit.*?(\d+)\s*min/g);
-  var kbMatch = s.match(/(\d+)\s*min.*kettle/g) || s.match(/kettle.*?(\d+)\s*min/g);
-  var runMatch = s.match(/(\d+\.?\d*)\s*km/);
-  var cycleMatch = s.match(/(\d+)\s*min.*cycl/g) || s.match(/cycl.*?(\d+)\s*min/g);
-  var walkMatch = s.match(/(\d+)\s*min.*walk/g) || s.match(/walk.*?(\d+)\s*min/g);
-  var resistMatch = s.match(/(\d+)\s*min.*resist/g) || s.match(/resist.*?(\d+)\s*min/g);
-
-  function getMins(matches) {
-    if (!matches) return 0;
-    var total = 0;
-    matches.forEach(function(m){ var d = m.match(/(\d+)/); if(d) total += parseInt(d[1]); });
-    return total;
-  }
-  load += getMins(hiitMatch) * 0.15;
-  load += getMins(kbMatch) * 0.12;
-  load += getMins(resistMatch) * 0.08;
-  load += getMins(cycleMatch) * 0.05;
-  load += getMins(walkMatch) * 0.04;
-  if (runMatch) load += parseFloat(runMatch[1]) * 0.6;
-  return Math.round(load * 10) / 10;
-}
-
-function destroyCharts() {
-  charts.forEach(function(c){ try { c.destroy(); } catch(e){} });
-  charts = [];
-}
-
-var isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-var gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
-var tickColor = isDark ? '#777770' : '#888780';
-
-function baseOpts(ymax) {
+function actFlags(text) {
+  const t = (text||'').toLowerCase();
   return {
-    responsive:true, maintainAspectRatio:false,
-    plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,backgroundColor:isDark?'#2e2e2c':'#fff',titleColor:isDark?'#f0f0ee':'#1a1a1a',bodyColor:isDark?'#aaa':'#666',borderColor:isDark?'rgba(255,255,255,0.1)':'rgba(0,0,0,0.1)',borderWidth:1}},
-    scales:{
-      x:{grid:{color:gridColor},ticks:{font:{size:10},color:tickColor,maxRotation:45,minRotation:0}},
-      y:{min:0,max:ymax||10,grid:{color:gridColor},ticks:{font:{size:10},color:tickColor,stepSize:2}}
-    }
+    running:    /\brun(ning)?\b/.test(t),
+    cycling:    /cycl/.test(t),
+    hiit:       /hiit/.test(t),
+    walking:    /\bwalk/.test(t),
+    resistance: /resistance|kettlebell/.test(t),
+    physio:     /physio/.test(t),
   };
 }
 
-function lds(label, data, color, dash) {
-  return {label:label,data:data,borderColor:color,backgroundColor:'transparent',borderWidth:2,borderDash:dash||[],pointBackgroundColor:color,pointRadius:4,pointHoverRadius:6,tension:0.35,spanGaps:true};
+function badge(delta) {
+  if (delta >  0.4) return `<span class="badge up">&#8593; +${delta.toFixed(1)}</span>`;
+  if (delta < -0.4) return `<span class="badge down">&#8595; ${delta.toFixed(1)}</span>`;
+  return `<span class="badge flat">&#8596; stable</span>`;
 }
 
-function makeChart(id, config) {
-  var el = document.getElementById(id);
-  if (!el) return;
-  var c = new Chart(el, config);
-  charts.push(c);
+function painColor(v) {
+  if (v === null) return 'var(--muted)';
+  if (v >= 7) return 'var(--danger)';
+  if (v >= 5) return 'var(--warn)';
+  if (v >= 3) return 'var(--text)';
+  return 'var(--good)';
 }
 
-function renderDashboard(data) {
-  destroyCharts();
-
-  // Parse rows — skip first column (row labels)
-  var dates = data[ROW.dates].slice(1).filter(function(v){ return v !== ''; });
-  var dayCount = dates.length;
-
-  function getRow(rowIdx) {
-    return data[rowIdx].slice(1, dayCount+1);
+// ── parse CSV ────────────────────────────────────────────────────────────────
+function parseSheet(csvText) {
+  const { data: rows } = Papa.parse(csvText, { skipEmptyLines: false });
+  // Row 0: ['', date1, date2, ...]
+  const dateRow = rows[0] || [];
+  const dates = [];
+  for (let c = 1; c < dateRow.length; c++) {
+    const d = (dateRow[c]||'').trim();
+    if (d) dates.push(d);
   }
 
-  var labels = dates.map(formatDate);
-  var glute_m = getRow(ROW.glute_m).map(n);
-  var knee_m  = getRow(ROW.knee_m).map(n);
-  var calf_m  = getRow(ROW.calf_m).map(n);
-  var foot_m  = getRow(ROW.foot_m).map(n);
-  var glute_e = getRow(ROW.glute_e).map(n);
-  var knee_e  = getRow(ROW.knee_e).map(n);
-  var calf_e  = getRow(ROW.calf_e).map(n);
-  var foot_e  = getRow(ROW.foot_e).map(n);
-  var sit     = getRow(ROW.sit).map(n);
-  var stand   = getRow(ROW.stand).map(n);
-  var mact    = getRow(ROW.morning_act);
-  var eact    = getRow(ROW.evening_act);
-  var mobs    = getRow(ROW.morning_obs);
-  var eobs    = getRow(ROW.evening_obs);
+  // Build label → values map (trim labels for fuzzy match)
+  const rowMap = {};
+  for (let r = 1; r < rows.length; r++) {
+    const lbl = (rows[r][0]||'').trim().toLowerCase();
+    if (!lbl) continue;
+    rowMap[lbl] = rows[r].slice(1, dates.length + 1);
+  }
 
-  var glute_avg = avg2(glute_m, glute_e);
-  var knee_avg  = avg2(knee_m, knee_e);
-  var calf_avg  = avg2(calf_m, calf_e);
-  var foot_avg  = avg2(foot_m, foot_e);
+  function get(keyword) {
+    const kl = keyword.toLowerCase();
+    for (const [k,v] of Object.entries(rowMap)) {
+      if (k.includes(kl)) return v;
+    }
+    return Array(dates.length).fill('');
+  }
 
-  var actLoad = dates.map(function(_,i){
-    return activityLoad((mact[i]||'') + ' ' + (eact[i]||''));
+  const gluteM = get('glute pain m');
+  const kneeM  = get('knee pain m');
+  const calfM  = get('calf pain m');
+  const footM  = get('foot pain m');
+  const gluteE = get('glute pain e');
+  const kneeE  = get('knee pain e');
+  const calfE  = get('calf pain e');
+  const footE  = get('foot pain e');
+  const sitH   = get('sitting');
+  const standH = get('standing');
+  const actM   = get('morning activity');
+  const actE   = get('evening activity');
+  const obsM   = get('morning obs');
+  const obsE   = get('evening obs');
+
+  const days = dates.map((date, i) => {
+    const gm = num(gluteM[i]), km = num(kneeM[i]), cm = num(calfM[i]), fm = num(footM[i]);
+    const ge = num(gluteE[i]), ke = num(kneeE[i]), ce = num(calfE[i]), fe = num(footE[i]);
+    const allPain = [gm, km, cm, fm, ge, ke, ce, fe];
+    const filled  = allPain.every(v => v !== null);
+    const composite = avg(allPain);
+    return {
+      date, i, filled, composite,
+      gluteM: gm, kneeM: km, calfM: cm, footM: fm,
+      gluteE: ge, kneeE: ke, calfE: ce, footE: fe,
+      sitH: num(sitH[i]), standH: num(standH[i]),
+      actM: (actM[i]||'').trim(), actE: (actE[i]||'').trim(),
+      obsM: (obsM[i]||'').trim(), obsE: (obsE[i]||'').trim(),
+    };
   });
 
-  var glute_trend = trendText(glute_avg);
-  var knee_trend  = trendText(knee_avg);
+  return days;
+}
 
-  // Build HTML
-  var html = '';
+// ── chart defaults ───────────────────────────────────────────────────────────
+Chart.defaults.color        = '#8b949e';
+Chart.defaults.borderColor  = '#30363d';
+Chart.defaults.font.family  = 'system-ui, -apple-system, sans-serif';
+Chart.defaults.font.size    = 11;
 
-  // Metrics
-  html += '<div class="section-label">' + dayCount + '-day summary — ' + formatDate(dates[0]) + ' to ' + formatDate(dates[dayCount-1]) + ' 2026</div>';
-  html += '<div class="metrics">';
-  var trendMap = {
-    down: '<span class="trend-badge badge-down">↓ improving</span>',
-    up:   '<span class="trend-badge badge-up">↑ worsening</span>',
-    flat: '<span class="trend-badge badge-flat">→ stable</span>',
-    '':   ''
-  };
-  html += '<div class="mc"><div class="mc-label">Avg glute pain</div><div class="mc-val">' + mean(glute_avg) + '</div><div class="mc-sub">morning + evening avg</div>' + (trendMap[glute_trend]||'') + '</div>';
-  html += '<div class="mc"><div class="mc-label">Avg knee pain</div><div class="mc-val">' + mean(knee_avg) + '</div><div class="mc-sub">morning + evening avg</div>' + (trendMap[knee_trend]||'') + '</div>';
-  html += '<div class="mc"><div class="mc-label">Avg calf pain</div><div class="mc-val">' + mean(calf_avg) + '</div><div class="mc-sub">morning + evening avg</div></div>';
-  html += '<div class="mc"><div class="mc-label">Avg foot pain</div><div class="mc-val">' + mean(foot_avg) + '</div><div class="mc-sub">morning + evening avg</div></div>';
-  html += '</div>';
+const gridColor = '#1e2430';
 
-  // Insights
-  html += '<div class="section-label">patterns identified</div>';
-  if (glute_trend === 'down') {
-    html += '<div class="insight-box"><div class="insight-title">↓ Glute pain trending down</div><div class="insight-text">Morning glute scores have improved over the tracking period. The shift toward running and cycling over HIIT appears to be helping.</div></div>';
-  } else if (glute_trend === 'up') {
-    html += '<div class="insight-box alert"><div class="insight-title">↑ Glute pain trending up</div><div class="insight-text">Pain has been increasing. Review activity load and sitting time — consider reducing HIIT frequency and sitting duration.</div></div>';
-  }
-  html += '<div class="insight-box"><div class="insight-title">🏃 Running correlates with better next-day scores</div><div class="insight-text">Days following a run consistently show lower morning pain. Dynamic load is well tolerated — static compression (sitting) is the main aggravator.</div></div>';
-  html += '<div class="insight-box warn"><div class="insight-title">⚡ High HIIT load linked to pain spikes</div><div class="insight-text">Consecutive days of HIIT and kettlebells correlate with rising morning scores. Tendon needs 48–72hrs between high-intensity sessions.</div></div>';
-  html += '<div class="insight-box warn"><div class="insight-title">🪑 Sitting remains the main daily aggravator</div><div class="insight-text">Heavy sitting days (6–7hrs) consistently produce higher evening glute scores. Break every 20–30 mins, use a firm chair at hip height.</div></div>';
+function scaleY(max=10) {
+  return { min: 0, max, grid: { color: gridColor }, ticks: { stepSize: max > 5 ? 2 : 1 } };
+}
+function scaleX() {
+  return { grid: { display: false }, ticks: { maxRotation: 45, minRotation: 45 } };
+}
 
-  // Charts
-  html += '<div class="section-label">average daily pain (morning + evening)</div>';
-  html += '<div class="chart-card"><div class="chart-title">Average pain score per area</div><div class="chart-sub">Mean of morning and evening readings. Glute is the primary measure to watch.</div>';
-  html += '<div class="legend"><span><span class="ld" style="background:var(--red)"></span>Glute</span><span><span class="ld" style="background:var(--blue)"></span>Knee</span><span><span class="ld" style="background:var(--amber)"></span>Calf</span><span><span class="ld" style="background:var(--green)"></span>Foot</span></div>';
-  html += '<div style="position:relative;width:100%;height:260px"><canvas id="c-avg"></canvas></div></div>';
+// ── render ───────────────────────────────────────────────────────────────────
+function render(days) {
+  // Use only fully filled days
+  const fd = days.filter(d => d.filled);
+  if (!fd.length) throw new Error('No fully filled days found in spreadsheet.');
 
-  html += '<div class="section-label">activity load vs glute pain</div>';
-  html += '<div class="chart-card"><div class="chart-title">Activity load overlaid with average glute pain</div><div class="chart-sub">Purple bars = daily activity load score. Red line = avg glute pain. Look for pain rising 1–2 days after high load days.</div>';
-  html += '<div class="legend"><span><span class="ld" style="background:var(--purple)"></span>Activity load</span><span><span class="ld" style="background:var(--red)"></span>Avg glute pain</span></div>';
-  html += '<div style="position:relative;width:100%;height:260px"><canvas id="c-load"></canvas></div></div>';
+  const last = fd[fd.length - 1];
+  const labels = fd.map(d => fmtDate(d.date));
 
-  html += '<div class="grid2">';
-  html += '<div class="chart-card"><div class="chart-title">Morning pain</div><div class="chart-sub">Pain on waking each day</div>';
-  html += '<div class="legend"><span><span class="ld" style="background:var(--red)"></span>Glute</span><span><span class="ld" style="background:var(--blue)"></span>Knee</span><span><span class="ld" style="background:var(--amber)"></span>Calf</span><span><span class="ld" style="background:var(--green)"></span>Foot</span></div>';
-  html += '<div style="position:relative;width:100%;height:220px"><canvas id="c-morn"></canvas></div></div>';
+  document.getElementById('headerMeta').innerHTML =
+    `Last full day: <strong>${fmtDate(last.date)}</strong> &nbsp;·&nbsp; ${fd.length} days tracked &nbsp;·&nbsp; `+
+    `Refreshed ${new Date().toLocaleTimeString()}`;
 
-  html += '<div class="chart-card"><div class="chart-title">Evening pain</div><div class="chart-sub">Pain at end of day</div>';
-  html += '<div class="legend"><span><span class="ld" style="background:var(--red)"></span>Glute</span><span><span class="ld" style="background:var(--blue)"></span>Knee</span><span><span class="ld" style="background:var(--amber)"></span>Calf</span><span><span class="ld" style="background:var(--green)"></span>Foot</span></div>';
-  html += '<div style="position:relative;width:100%;height:220px"><canvas id="c-eve"></canvas></div></div>';
-  html += '</div>';
+  // ── Compute summary stats ────────────────────────────────────────────────
+  const gluteTrend     = trendDelta(fd, 'gluteE');
+  const compositeTrend = trendDelta(fd, 'composite');
+  const best  = fd.reduce((a,b) => a.composite < b.composite ? a : b);
+  const worst = fd.reduce((a,b) => a.composite > b.composite ? a : b);
+  const avgAll = avg(fd.map(d => d.composite));
+  const lastSit = [...fd].reverse().find(d => d.sitH !== null);
 
-  html += '<div class="chart-card"><div class="chart-title">Morning vs evening glute</div><div class="chart-sub">Does pain build through the day? Evening consistently higher = sitting is driving it.</div>';
-  html += '<div class="legend"><span><span class="ld" style="background:var(--red)"></span>Morning</span><span><span class="ld" style="background:var(--red-light)"></span>Evening</span></div>';
-  html += '<div style="position:relative;width:100%;height:200px"><canvas id="c-compare"></canvas></div></div>';
+  // ── Build DOM ────────────────────────────────────────────────────────────
+  document.getElementById('app').innerHTML = `
+    <!-- stat cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="lbl">Glute Pain (Evening)</div>
+        <div class="val" style="color:${painColor(last.gluteE)}">${last.gluteE ?? '—'}<small style="font-size:1rem">/10</small></div>
+        <div class="sub">${fmtDate(last.date)}</div>
+        ${badge(gluteTrend)}
+      </div>
+      <div class="stat-card">
+        <div class="lbl">Composite Score</div>
+        <div class="val" style="color:${painColor(last.composite)}">${last.composite !== null ? last.composite.toFixed(1) : '—'}</div>
+        <div class="sub">All 8 measurements avg</div>
+        ${badge(compositeTrend)}
+      </div>
+      <div class="stat-card">
+        <div class="lbl">Best Day</div>
+        <div class="val" style="color:var(--good)">${best.composite.toFixed(1)}</div>
+        <div class="sub">${fmtDate(best.date)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="lbl">Worst Day</div>
+        <div class="val" style="color:var(--danger)">${worst.composite.toFixed(1)}</div>
+        <div class="sub">${fmtDate(worst.date)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="lbl">Average Composite</div>
+        <div class="val">${avgAll !== null ? avgAll.toFixed(1) : '—'}</div>
+        <div class="sub">Over ${fd.length} days</div>
+      </div>
+      <div class="stat-card">
+        <div class="lbl">Morning Stiffness</div>
+        <div class="val" style="color:${painColor(last.gluteM)}">${last.gluteM ?? '—'}<small style="font-size:1rem">/10</small></div>
+        <div class="sub">Glute · ${fmtDate(last.date)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="lbl">Sitting Hours</div>
+        <div class="val">${lastSit ? lastSit.sitH : '—'}<small style="font-size:1rem">h</small></div>
+        <div class="sub">${lastSit ? fmtDate(lastSit.date) : 'No data'}</div>
+      </div>
+      <div class="stat-card">
+        <div class="lbl">Days Tracked</div>
+        <div class="val" style="color:var(--accent)">${fd.length}</div>
+        <div class="sub">${fmtDate(fd[0].date)} → ${fmtDate(last.date)}</div>
+      </div>
+    </div>
 
-  html += '<div class="chart-card"><div class="chart-title">Sitting vs standing hours</div><div class="chart-sub">Heavy sitting days correlate with higher evening pain.</div>';
-  html += '<div class="legend"><span><span class="ld" style="background:var(--gray)"></span>Sitting</span><span><span class="ld" style="background:var(--green)"></span>Standing</span></div>';
-  html += '<div style="position:relative;width:100%;height:200px"><canvas id="c-sit"></canvas></div></div>';
+    <!-- timeline -->
+    <div class="panel">
+      <div class="panel-title">Pain Timeline — All Areas</div>
+      <div class="panel-subtitle">Solid = Evening &nbsp;·&nbsp; Dashed = Morning &nbsp;·&nbsp; Thin line = 3-day moving average (glute)</div>
+      <div class="chart-wrap tall"><canvas id="cTimeline"></canvas></div>
+    </div>
 
-  // Daily log
-  html += '<div class="section-label">daily log</div><div class="obs-scroll">';
-  for (var i = 0; i < dayCount; i++) {
-    var gm = glute_m[i]; var ge = glute_e[i];
-    html += '<div class="obs-card">';
-    html += '<div class="obs-date">' + formatDate(dates[i]) + '</div>';
-    if (mact[i]) html += '<div class="obs-badges"><span class="badge">' + mact[i].replace(/\n/g,' ').replace(/- /g,'').trim().substring(0,60) + '</span></div>';
-    var obs = (mobs[i]||'') + ' ' + (eobs[i]||'');
-    if (obs.trim()) html += '<div class="obs-text">' + obs.trim().replace(/\n/g,' ').replace(/- /g,'').substring(0,120) + '...</div>';
-    html += '<div class="pain-mini">';
-    if (gm !== null) html += '<span class="pain-pip ' + pipClass(gm) + '">G↑' + gm + '</span>';
-    if (ge !== null) html += '<span class="pain-pip ' + pipClass(ge) + '">G↓' + ge + '</span>';
-    html += '</div></div>';
-  }
-  html += '</div>';
+    <!-- composite + radar -->
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-title">Daily Composite Score</div>
+        <div class="panel-subtitle">Average of all 8 pain measurements · green &lt;3.5, amber &lt;5, red ≥5</div>
+        <div class="chart-wrap"><canvas id="cComposite"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Average Pain by Area</div>
+        <div class="panel-subtitle">Radar across all tracked days — glute is the primary indicator</div>
+        <div class="chart-wrap"><canvas id="cRadar"></canvas></div>
+      </div>
+    </div>
 
-  document.getElementById('dashboard').innerHTML = html;
-  document.getElementById('dashboard').style.display = 'block';
-  document.getElementById('loading-state').style.display = 'none';
-  document.getElementById('last-updated').textContent = 'Live · Updated ' + new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    <!-- delta + scatter -->
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-title">Morning → Evening Pain Change</div>
+        <div class="panel-subtitle">Positive (red) = pain worsens through day &nbsp;·&nbsp; Negative (green) = improves</div>
+        <div class="chart-wrap"><canvas id="cDelta"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Sitting Hours vs Glute Pain</div>
+        <div class="panel-subtitle">PHT hallmark: prolonged sitting compresses the tendon on the ischial tuberosity</div>
+        <div class="chart-wrap"><canvas id="cSitting"></canvas></div>
+      </div>
+    </div>
 
-  // Render charts
-  makeChart('c-avg',{type:'line',data:{labels:labels,datasets:[lds('Glute',glute_avg,'#E24B4A'),lds('Knee',knee_avg,'#378ADD',[4,3]),lds('Calf',calf_avg,'#EF9F27',[2,2]),lds('Foot',foot_avg,'#1D9E75',[6,2])]},options:baseOpts(10)});
+    <!-- activity impact -->
+    <div class="panel">
+      <div class="panel-title">Activity Impact on Glute Evening Pain</div>
+      <div class="panel-subtitle">Average glute evening pain on days with vs without each activity type (count in label)</div>
+      <div class="chart-wrap"><canvas id="cActivity"></canvas></div>
+    </div>
 
-  makeChart('c-load',{
-    type:'bar',
-    data:{labels:labels,datasets:[
-      {type:'bar',label:'Activity load',data:actLoad,backgroundColor:'rgba(127,119,221,0.7)',borderRadius:4,yAxisID:'y'},
-      {type:'line',label:'Avg glute',data:glute_avg,borderColor:'#E24B4A',backgroundColor:'transparent',borderWidth:2.5,pointBackgroundColor:'#E24B4A',pointRadius:5,tension:0.35,yAxisID:'y2',spanGaps:true}
-    ]},
-    options:{
-      responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},
-      scales:{
-        x:{grid:{color:gridColor},ticks:{font:{size:10},color:tickColor,maxRotation:45}},
-        y:{min:0,max:12,grid:{color:gridColor},ticks:{font:{size:10},color:tickColor},title:{display:true,text:'load',font:{size:10},color:tickColor}},
-        y2:{min:0,max:10,position:'right',grid:{display:false},ticks:{font:{size:10},color:'#E24B4A'},title:{display:true,text:'pain',font:{size:10},color:'#E24B4A'}}
+    <!-- glute morning vs evening over time -->
+    <div class="panel">
+      <div class="panel-title">Glute Pain — Morning vs Evening</div>
+      <div class="panel-subtitle">Key PHT metric: morning stiffness that eases through the day is a positive recovery signal</div>
+      <div class="chart-wrap"><canvas id="cGlute"></canvas></div>
+    </div>
+
+    <!-- heatmap -->
+    <div class="panel">
+      <div class="panel-title">Full Pain Heatmap</div>
+      <div class="panel-subtitle">All areas across all tracked days</div>
+      <div class="heatmap" id="heatmap"></div>
+    </div>
+
+    <!-- insights + obs -->
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-title">Pattern Insights</div>
+        <div class="panel-subtitle">Auto-detected from your data</div>
+        <div class="insights-list" id="insights"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Recent Observations</div>
+        <div class="panel-subtitle">Your own notes — last 7 days</div>
+        <div class="obs-log" id="obsLog"></div>
+      </div>
+    </div>
+  `;
+
+  // ── Chart: Timeline ──────────────────────────────────────────────────────
+  new Chart(document.getElementById('cTimeline'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Glute (Eve)',  data: fd.map(d=>d.gluteE), borderColor: '#818cf8', backgroundColor: 'rgba(129,140,248,0.08)', tension: 0.35, pointRadius: 3, fill: false },
+        { label: 'Glute (Morn)', data: fd.map(d=>d.gluteM), borderColor: '#818cf8', borderDash: [5,3], tension: 0.35, pointRadius: 2, fill: false },
+        { label: 'Calf (Eve)',   data: fd.map(d=>d.calfE),  borderColor: '#f472b6', tension: 0.35, pointRadius: 3, fill: false },
+        { label: 'Knee (Eve)',   data: fd.map(d=>d.kneeE),  borderColor: '#38bdf8', tension: 0.35, pointRadius: 3, fill: false },
+        { label: 'Foot (Eve)',   data: fd.map(d=>d.footE),  borderColor: '#fb923c', tension: 0.35, pointRadius: 3, fill: false },
+        { label: 'Glute 3d MA',  data: movingAvg(fd.map(d=>d.gluteE),3), borderColor: 'rgba(129,140,248,0.5)', borderDash:[2,2], borderWidth:1.5, pointRadius:0, tension:0.4, fill:false },
+      ]
+    },
+    options: {
+      responsive: true,
+      interaction: { mode: 'index', intersect: false },
+      scales: { y: scaleY(10), x: scaleX() },
+      plugins: { legend: { position: 'top' } }
+    }
+  });
+
+  // ── Chart: Composite ─────────────────────────────────────────────────────
+  new Chart(document.getElementById('cComposite'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Composite',
+          data: fd.map(d=>d.composite),
+          backgroundColor: fd.map(d => d.composite >= 5 ? 'rgba(248,113,113,0.7)' : d.composite >= 3.5 ? 'rgba(251,191,36,0.6)' : 'rgba(52,211,153,0.6)'),
+          borderRadius: 4,
+        },
+        { label: '3d Avg', type: 'line', data: movingAvg(fd.map(d=>d.composite),3), borderColor: '#818cf8', pointRadius:0, tension:0.4, borderWidth:2, fill:false }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: { y: scaleY(10), x: scaleX() },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // ── Chart: Radar ─────────────────────────────────────────────────────────
+  new Chart(document.getElementById('cRadar'), {
+    type: 'radar',
+    data: {
+      labels: ['Glute M','Knee M','Calf M','Foot M','Foot E','Calf E','Knee E','Glute E'],
+      datasets: [{
+        label: 'Avg Pain',
+        data: [
+          avg(fd.map(d=>d.gluteM)), avg(fd.map(d=>d.kneeM)),
+          avg(fd.map(d=>d.calfM)),  avg(fd.map(d=>d.footM)),
+          avg(fd.map(d=>d.footE)),  avg(fd.map(d=>d.calfE)),
+          avg(fd.map(d=>d.kneeE)),  avg(fd.map(d=>d.gluteE)),
+        ],
+        backgroundColor: 'rgba(129,140,248,0.18)',
+        borderColor: '#818cf8',
+        pointBackgroundColor: '#818cf8',
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        r: {
+          min: 0, max: 10,
+          grid: { color: '#30363d' },
+          pointLabels: { color: '#8b949e', font: { size: 10 } },
+          ticks: { stepSize: 2, backdropColor: 'transparent', color: '#8b949e' }
+        }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // ── Chart: Delta ─────────────────────────────────────────────────────────
+  const deltas = fd.map(d => {
+    const m = avg([d.gluteM, d.kneeM, d.calfM, d.footM]);
+    const e = avg([d.gluteE, d.kneeE, d.calfE, d.footE]);
+    return (m !== null && e !== null) ? +(e - m).toFixed(2) : null;
+  });
+  new Chart(document.getElementById('cDelta'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Eve − Morn',
+        data: deltas,
+        backgroundColor: deltas.map(v => v > 0 ? 'rgba(248,113,113,0.65)' : 'rgba(52,211,153,0.65)'),
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { grid: { color: gridColor }, ticks: { callback: v => v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1) } },
+        x: scaleX()
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // ── Chart: Sitting scatter ───────────────────────────────────────────────
+  const sitPairs = fd.filter(d => d.sitH !== null && d.gluteE !== null);
+  new Chart(document.getElementById('cSitting'), {
+    type: 'scatter',
+    data: {
+      datasets: [
+        {
+          label: 'Day',
+          data: sitPairs.map(d => ({ x: d.sitH, y: d.gluteE, label: fmtDate(d.date) })),
+          backgroundColor: 'rgba(129,140,248,0.6)',
+          pointRadius: 7,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: { title: { display: true, text: 'Sitting Hours', color: '#8b949e' }, grid: { color: gridColor }, min: 0 },
+        y: { title: { display: true, text: 'Glute Eve Pain', color: '#8b949e' }, ...scaleY(10) }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => `${ctx.raw.label}: ${ctx.raw.y}/10 (${ctx.raw.x}h sitting)` } }
       }
     }
   });
 
-  makeChart('c-morn',{type:'line',data:{labels:labels,datasets:[lds('Glute',glute_m,'#E24B4A'),lds('Knee',knee_m,'#378ADD',[4,3]),lds('Calf',calf_m,'#EF9F27',[2,2]),lds('Foot',foot_m,'#1D9E75',[6,2])]},options:baseOpts(10)});
-  makeChart('c-eve',{type:'line',data:{labels:labels,datasets:[lds('Glute',glute_e,'#E24B4A'),lds('Knee',knee_e,'#378ADD',[4,3]),lds('Calf',calf_e,'#EF9F27',[2,2]),lds('Foot',foot_e,'#1D9E75',[6,2])]},options:baseOpts(10)});
-
-  makeChart('c-compare',{type:'bar',data:{labels:labels,datasets:[{label:'Morning',data:glute_m,backgroundColor:'#E24B4A',borderRadius:4},{label:'Evening',data:glute_e,backgroundColor:'#F0997B',borderRadius:4}]},options:baseOpts(10)});
-
-  makeChart('c-sit',{
-    type:'bar',
-    data:{labels:labels,datasets:[{label:'Sitting',data:sit,backgroundColor:'#888780',borderRadius:4},{label:'Standing',data:stand,backgroundColor:'#1D9E75',borderRadius:4}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},scales:{x:{stacked:true,grid:{color:gridColor},ticks:{font:{size:10},color:tickColor,maxRotation:45}},y:{stacked:true,max:16,grid:{color:gridColor},ticks:{font:{size:10},color:tickColor}}}}
+  // ── Chart: Activity impact ───────────────────────────────────────────────
+  const actTypes  = ['running','cycling','hiit','walking','resistance','physio'];
+  const actLabels = ['Running','Cycling','HIIT','Walking','Resistance','Physio'];
+  const actColors = ['#f87171','#38bdf8','#fb923c','#4ade80','#a78bfa','#f472b6'];
+  const actData   = actTypes.map(act => {
+    const w  = fd.filter(d => actFlags(d.actM + ' ' + d.actE)[act]);
+    const wo = fd.filter(d => !actFlags(d.actM + ' ' + d.actE)[act]);
+    return { with: avg(w.map(d=>d.gluteE)), without: avg(wo.map(d=>d.gluteE)), n: w.length };
   });
+  new Chart(document.getElementById('cActivity'), {
+    type: 'bar',
+    data: {
+      labels: actLabels.map((l,i) => `${l} (n=${actData[i].n})`),
+      datasets: [
+        {
+          label: 'With activity',
+          data: actData.map(d => d.with),
+          backgroundColor: actColors.map(c => c + 'bb'),
+          borderRadius: 4,
+        },
+        {
+          label: 'Without',
+          data: actData.map(d => d.without),
+          backgroundColor: 'rgba(139,148,158,0.25)',
+          borderRadius: 4,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { ...scaleY(10), title: { display: true, text: 'Avg Glute Eve Pain', color: '#8b949e' } },
+        x: { grid: { display: false } }
+      },
+      plugins: { legend: { position: 'top' } }
+    }
+  });
+
+  // ── Chart: Glute M vs E ──────────────────────────────────────────────────
+  new Chart(document.getElementById('cGlute'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Morning', data: fd.map(d=>d.gluteM), borderColor: '#a5b4fc', backgroundColor: 'rgba(165,180,252,0.1)', tension: 0.35, pointRadius: 3, fill: true },
+        { label: 'Evening', data: fd.map(d=>d.gluteE), borderColor: '#818cf8', backgroundColor: 'rgba(129,140,248,0.08)', tension: 0.35, pointRadius: 3, fill: true },
+        { label: '3d MA (Eve)', data: movingAvg(fd.map(d=>d.gluteE),3), borderColor: 'rgba(129,140,248,0.5)', borderDash:[3,2], borderWidth:1.5, pointRadius:0, tension:0.4, fill:false },
+      ]
+    },
+    options: {
+      responsive: true,
+      interaction: { mode: 'index', intersect: false },
+      scales: { y: scaleY(10), x: scaleX() },
+      plugins: { legend: { position: 'top' } }
+    }
+  });
+
+  // ── Heatmap ──────────────────────────────────────────────────────────────
+  const areas = [
+    { k: 'gluteM', l: 'Glute (M)' }, { k: 'gluteE', l: 'Glute (E)' },
+    { k: 'calfM',  l: 'Calf (M)'  }, { k: 'calfE',  l: 'Calf (E)'  },
+    { k: 'kneeM',  l: 'Knee (M)'  }, { k: 'kneeE',  l: 'Knee (E)'  },
+    { k: 'footM',  l: 'Foot (M)'  }, { k: 'footE',  l: 'Foot (E)'  },
+  ];
+  let hmHtml = '<table><thead><tr><th></th>' + labels.map(l => `<th>${l}</th>`).join('') + '</tr></thead><tbody>';
+  for (const a of areas) {
+    hmHtml += `<tr><td class="rl">${a.l}</td>`;
+    for (const d of fd) {
+      const v = d[a.k];
+      if (v === null) hmHtml += `<td class="hm-null">—</td>`;
+      else hmHtml += `<td class="hm-${Math.round(v)}">${v}</td>`;
+    }
+    hmHtml += '</tr>';
+  }
+  hmHtml += '</tbody></table>';
+  document.getElementById('heatmap').innerHTML = hmHtml;
+
+  // ── Insights ─────────────────────────────────────────────────────────────
+  const ins = [];
+
+  // Overall trend
+  const cTrend = trendDelta(fd, 'composite', 5);
+  if (cTrend > 0.5)
+    ins.push({ t:'bad',  title:'Pain trend: worsening', body:`Composite score is up ${cTrend.toFixed(1)} pts over the last 5 days vs the prior 5. Consider reducing load and increasing recovery time.` });
+  else if (cTrend < -0.5)
+    ins.push({ t:'good', title:'Pain trend: improving',  body:`Composite score is down ${Math.abs(cTrend).toFixed(1)} pts. Recovery is heading in the right direction — keep the current approach.` });
+  else
+    ins.push({ t:'warn', title:'Pain trend: plateau',    body:`Pain has been stable for ~10 days. A plateau can mean the current stimulus is insufficient — discuss load progression with your physio.` });
+
+  // Morning vs evening
+  const mornMean = avg(fd.slice(-7).map(d=>d.gluteM));
+  const eveMean  = avg(fd.slice(-7).map(d=>d.gluteE));
+  if (mornMean !== null && eveMean !== null) {
+    if (eveMean > mornMean + 0.5)
+      ins.push({ t:'warn', title:'Pain worsens through the day', body:`Last 7 days: morning glute ${mornMean.toFixed(1)} → evening ${eveMean.toFixed(1)}. Sitting load and end-of-day fatigue are likely drivers. Consider a standing desk wedge or seat cushion to reduce tendon compression.` });
+    else if (mornMean > eveMean + 0.5)
+      ins.push({ t:'good', title:'Classic PHT morning stiffness', body:`Pain eases through the day (morn ${mornMean.toFixed(1)} → eve ${eveMean.toFixed(1)}). This is a positive sign — morning stiffness that settles with movement indicates the tendon is reactive but not critically loaded.` });
+  }
+
+  // Running impact on next-morning pain
+  const runDays = fd.filter(d => actFlags(d.actE).running);
+  const nextMorn = runDays.map(d => fd[d.i + 1]).filter(Boolean);
+  if (nextMorn.length) {
+    const afterRun  = avg(nextMorn.map(d=>d.gluteM));
+    const baseMorn  = avg(fd.map(d=>d.gluteM));
+    if (afterRun !== null && baseMorn !== null) {
+      const delta = afterRun - baseMorn;
+      if (delta > 0.6)
+        ins.push({ t:'bad',  title:'Running spikes next-morning pain', body:`Glute morning pain after runs: ${afterRun.toFixed(1)} vs baseline ${baseMorn.toFixed(1)} (+${delta.toFixed(1)} pts). High-load eccentric stress. Discuss run frequency and pace with your physio.` });
+      else
+        ins.push({ t:'good', title:'Running appears tolerated', body:`Next-morning glute pain after runs (${afterRun.toFixed(1)}) is close to baseline (${baseMorn.toFixed(1)}). Current run load seems within your tendon's capacity.` });
+    }
+  }
+
+  // Sitting correlation
+  const sitD = fd.filter(d => d.sitH !== null && d.gluteE !== null);
+  if (sitD.length > 4) {
+    const hi  = sitD.filter(d => d.sitH >= 6);
+    const lo  = sitD.filter(d => d.sitH < 5);
+    if (hi.length && lo.length) {
+      const hiP = avg(hi.map(d=>d.gluteE));
+      const loP = avg(lo.map(d=>d.gluteE));
+      if (hiP !== null && loP !== null && hiP > loP + 0.5)
+        ins.push({ t:'bad', title:'Sitting drives evening pain', body:`Days with ≥6h sitting: glute ${hiP.toFixed(1)}/10. Days with <5h: ${loP.toFixed(1)}/10. Use a rolled towel or sit–stand schedule to reduce ischial compression.` });
+    }
+  }
+
+  // Physio soreness
+  const physioDays   = fd.filter(d => actFlags(d.actM+' '+d.actE).physio);
+  const noPhysioDays = fd.filter(d => !actFlags(d.actM+' '+d.actE).physio);
+  if (physioDays.length > 1 && noPhysioDays.length > 1) {
+    const pP  = avg(physioDays.map(d=>d.composite));
+    const npP = avg(noPhysioDays.map(d=>d.composite));
+    if (pP !== null && npP !== null && pP > npP + 0.4)
+      ins.push({ t:'warn', title:'Physio sessions increase same-day pain', body:`Composite on physio days: ${pP.toFixed(1)} vs ${npP.toFixed(1)} on non-physio days. This may be normal treatment soreness, or a sign the session load needs review — mention it to your physio.` });
+  }
+
+  // Calf/foot co-pattern
+  const calfHighDays = fd.filter(d => d.calfE !== null && d.calfE >= 5);
+  if (calfHighDays.length >= 3) {
+    const calfGluteCor = avg(calfHighDays.map(d=>d.gluteE)) - avg(fd.filter(d=>d.calfE < 5).map(d=>d.gluteE));
+    if (calfGluteCor > 0.5)
+      ins.push({ t:'warn', title:'Calf & glute pain correlate', body:`On days when calf pain ≥5, glute pain is also ${calfGluteCor.toFixed(1)} pts higher. This pattern is common in proximal chain dysfunction — the calf may be compensating for reduced glute loading.` });
+  }
+
+  document.getElementById('insights').innerHTML = ins.map(i =>
+    `<div class="insight ${i.t}"><div class="it">${i.title}</div>${i.body}</div>`
+  ).join('');
+
+  // ── Observations log ─────────────────────────────────────────────────────
+  const recent7 = fd.slice(-7).reverse();
+  document.getElementById('obsLog').innerHTML = recent7.map(d => {
+    const parts = [];
+    if (d.obsM) parts.push(`<em>Morning:</em> ${d.obsM}`);
+    if (d.obsE) parts.push(`<em>Evening:</em> ${d.obsE}`);
+    if (!parts.length) return '';
+    return `<div class="obs-entry">
+      <div class="od">${fmtDate(d.date)}</div>
+      <div class="ot">${parts.join('<br>')}</div>
+    </div>`;
+  }).filter(Boolean).join('');
 }
 
-function showError(msg) {
-  document.getElementById('loading-state').innerHTML = '<div class="error-box"><strong>Could not load data</strong><br>' + msg + '<br><br>Check that the Apps Script is deployed as a web app with access set to "Anyone".</div>';
-}
-
-// Fetch live data
-fetch(SHEET_URL)
-  .then(function(r){
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.json();
-  })
-  .then(function(data){
-    renderDashboard(data);
-  })
-  .catch(function(err){
-    showError('Fetch error: ' + err.message);
-  });
+// ── main ─────────────────────────────────────────────────────────────────────
+(async function main() {
+  try {
+    const resp = await fetch(CSV_URL, { redirect: 'follow' });
+    if (!resp.ok) throw new Error(`Google Sheets returned HTTP ${resp.status}. Make sure the sheet is set to "Anyone with the link → Viewer".`);
+    const text = await resp.text();
+    const days = parseSheet(text);
+    document.getElementById('app').innerHTML = '';
+    render(days);
+  } catch (err) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('app').insertAdjacentHTML('beforeend', `
+      <div class="error-box">
+        <strong>Could not load data</strong><br><br>
+        ${err.message}<br><br>
+        <small>Go to Google Sheets → Share → Change to "Anyone with the link" → Viewer, then reload.</small>
+      </div>`);
+  }
+})();
 </script>
 </body>
 </html>
